@@ -7,7 +7,7 @@ Institution & Roll Identifier: Madras Institute of Technology, Chennai | 2023503
 
 GitHub Repository Link: https://github.com/saardeansk/voice_agent_yubi
 
-Target Commit Hash: b19ace2a5ba710da4cb1262fa676c35dca5ca0e2
+Target Commit Hash:29f45d81c427af56f99cecbda585b3fa95057566
 
 ## 1. Problem Definition
 Autonomous voice agents in regulated financial workflows handle sensitive customer data and make binding operational statements. Without continuous post-call and asynchronous auditing, agents risk leaking PII, skipping KYC checks, making unauthorized loan or fee guarantees, or complying with prompt injections. VoiceGuard AI addresses Problem 4 by providing deterministic safety auditing, explainable risk scoring, idempotent persistence, and automated invariant verification scaled toward 100,000 calls/day.
