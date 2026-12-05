@@ -1,0 +1,61 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: voiceguard-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Bind-mount host backend/data so existing voiceguard.db and policy history persist across restarts.
+      - ./backend/data:/app/data
+    environment:
+      VOICEGUARD_ENVIRONMENT: ${VOICEGUARD_ENVIRONMENT:-production}
+      VOICEGUARD_LOG_LEVEL: ${VOICEGUARD_LOG_LEVEL:-INFO}
+      VOICEGUARD_DATABASE_PATH: /app/data/voiceguard.db
+      VOICEGUARD_SQLITE_BUSY_TIMEOUT_MS: ${VOICEGUARD_SQLITE_BUSY_TIMEOUT_MS:-5000}
+      VOICEGUARD_MAX_REQUEST_BODY_BYTES: ${VOICEGUARD_MAX_REQUEST_BODY_BYTES:-5242880}
+      VOICEGUARD_WORKER_ENABLED: ${VOICEGUARD_WORKER_ENABLED:-true}
+      VOICEGUARD_WORKER_CONCURRENCY: ${VOICEGUARD_WORKER_CONCURRENCY:-2}
+      VOICEGUARD_CORS_ORIGINS: ${VOICEGUARD_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - voiceguard-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: "/"
+    container_name: voiceguard-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - voiceguard-net
+
+networks:
+  voiceguard-net:
+    driver: bridge

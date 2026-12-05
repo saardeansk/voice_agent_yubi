@@ -1,0 +1,30 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node & frontend build output
+frontend/node_modules/
+frontend/dist/
+
+# Environment & runtime SQLite databases
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+data/
+
+# OS & logs & generated benchmark outputs
+*.log
+.DS_Store
+Thumbs.db
+reports/csv/
+loadtest/.venv/
+
+# TypeScript build cache
+*.tsbuildinfo
